@@ -134,7 +134,7 @@ function start() {
   const net = () => { $('#net').textContent = navigator.onLine ? '' : 'Sin internet'; };
   window.addEventListener('online', net); window.addEventListener('offline', net); net();
   route();
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 
 /* aviso con "Deshacer" */
