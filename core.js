@@ -60,13 +60,47 @@ const ICONS = {
   level: '<rect x="2" y="9" width="20" height="6" rx="3"/><circle cx="12" cy="12" r="1.5"/>',
   noise: '<path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/>',
   compass: '<circle cx="12" cy="12" r="9"/><path d="M15 9l-2 5-4 1 2-5z"/>',
+  scan: '<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><path d="M4 12h16"/>',
+  cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/>',
+  travel: '<path d="M2 16l20-6-3-3-6 3-6-4-2 1 4 5-4 2-2-1z"/><path d="M3 21h18"/>',
+  split: '<circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 12l6.4-6.4"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>'
 };
 const svg = k => `<svg viewBox="0 0 24 24">${ICONS[k] || ICONS.gear}</svg>`;
 
+/* categorías: reacomodo central (pisa el group de cada herramienta) */
+const GROUP = {
+  calc: 'Cuentas', conv: 'Cuentas', contador: 'Cuentas',
+  plata: 'Plata', viaje: 'Plata', dividir: 'Plata', gastos: 'Plata', horas: 'Plata',
+  timer: 'Tiempo', hoy: 'Tiempo', dia: 'Tiempo', cuenta: 'Tiempo',
+  notas: 'Organizarme', lista: 'Organizarme', evento: 'Organizarme',
+  pdf: 'Documentos', pdftools: 'Documentos', escaner: 'Documentos', qr: 'Documentos', fotos: 'Documentos',
+  wa: 'Atajos', buscar: 'Atajos', datos: 'Atajos', pass: 'Atajos',
+  nivel: 'Herramientas', ruido: 'Herramientas', brujula: 'Herramientas',
+  juegos: 'Diversión', playlist: 'Diversión', ajustes: 'Ajustes'
+};
+const ORDER = ['Cuentas', 'Plata', 'Tiempo', 'Organizarme', 'Documentos', 'Atajos', 'Herramientas', 'Diversión', 'Ajustes'];
 const TOOLS = [];
-const tool = t => TOOLS.push(t);
-let current = null, cleanup = null;
+const tool = t => { if (GROUP[t.id]) t.group = GROUP[t.id]; TOOLS.push(t); };
+let current = null, cleanup = null, homeY = 0, snap = null;
+
+/* cuántas veces usaste cada herramienta (arranca con las últimas usadas) */
+const uses = () => {
+  let u = get('uses', null);
+  if (!u) { u = {}; get('recent', []).forEach((id, i) => { u[id] = 8 - i; }); set('uses', u); }
+  return u;
+};
+/* orden fijo durante la sesión: se recalcula al abrir la app, así nada salta de lugar al volver */
+const order = () => {
+  if (snap) return snap;
+  const u = uses(), idx = id => TOOLS.findIndex(t => t.id === id);
+  const score = g => TOOLS.filter(t => t.group === g).reduce((s, t) => s + (u[t.id] || 0), 0);
+  const groups = [...new Set(TOOLS.map(t => t.group))];
+  const pos = g => { const i = ORDER.indexOf(g); return i < 0 ? 50 : i; };
+  groups.sort((a, b) => (a === 'Ajustes') - (b === 'Ajustes') || score(b) - score(a) || pos(a) - pos(b));
+  snap = groups.map(g => [g, TOOLS.filter(t => t.group === g).sort((a, b) => (u[b.id] || 0) - (u[a.id] || 0) || idx(a.id) - idx(b.id))]);
+  return snap;
+};
 
 const tileHTML = t => {
   const fav = get('favs', []).includes(t.id);
@@ -82,12 +116,10 @@ function renderHome() {
   let html = '';
   if (!q) {
     const f = favs.map(byId).filter(Boolean);
-    const r = rec.map(byId).filter(t => t && !favs.includes(t.id)).slice(0, 4);
-    if (f.length) html += `<h3 class="sec">Favoritas</h3><div class="grid">${f.map(tileHTML).join('')}</div>`;
-    if (r.length) html += `<h3 class="sec">Últimas usadas</h3><div class="grid">${r.map(tileHTML).join('')}</div>`;
-    const ORDER = ['Rápidas', 'Tiempo', 'Organizarme', 'Plata', 'Documentos', 'Herramientas', 'Diversión', 'Ajustes'];
-    const groups = [...new Set(TOOLS.map(t => t.group))].sort((a, b) => (ORDER.indexOf(a) + 99) % 99 - (ORDER.indexOf(b) + 99) % 99);
-    groups.forEach(g => { html += `<h3 class="sec">${esc(g)}</h3><div class="grid">${TOOLS.filter(t => t.group === g).map(tileHTML).join('')}</div>`; });
+    const groups = order();
+    html += `<nav class="cats">${f.length ? '<button data-go="g-fav">★</button>' : ''}${groups.map(([g], i) => `<button data-go="g-${i}">${esc(g)}</button>`).join('')}</nav>`;
+    if (f.length) html += `<h3 class="sec" id="g-fav">Favoritas</h3><div class="grid">${f.map(tileHTML).join('')}</div>`;
+    groups.forEach(([g, ts], i) => { html += `<h3 class="sec" id="g-${i}">${esc(g)} <span>${ts.length}</span></h3><div class="grid">${ts.map(tileHTML).join('')}</div>`; });
   } else {
     const list = TOOLS.filter(match);
     html = list.length ? `<div class="grid">${list.map(tileHTML).join('')}</div>` : `<p class="empty">Nada con “${esc(q)}”.</p>`;
@@ -99,8 +131,10 @@ function open(id, push = true) {
   const t = TOOLS.find(x => x.id === id);
   if (!t) return goHome(push);
   if (cleanup) { try { cleanup(); } catch {} cleanup = null; }
+  if (!current && !$('#home').hidden) homeY = window.scrollY;
   current = t;
   const rec = get('recent', []).filter(x => x !== id); rec.unshift(id); set('recent', rec.slice(0, 8));
+  const u = uses(); u[id] = (u[id] || 0) + 1; set('uses', u);
   $('#home').hidden = true; const sc = $('#screen'); sc.hidden = false; sc.innerHTML = ''; sc.className = 'view';
   $('#title').textContent = t.name; $('#back').hidden = false; $('#fav').hidden = false;
   $('#fav').classList.toggle('on', get('favs', []).includes(id));
@@ -117,11 +151,16 @@ function goHome(push = true) {
   $('#title').textContent = 'Kit'; $('#back').hidden = true; $('#fav').hidden = true;
   if (push && location.hash) history.pushState('', '', location.pathname);
   renderHome();
+  window.scrollTo(0, homeY); requestAnimationFrame(() => window.scrollTo(0, homeY)); // volvés donde estabas
 }
 function route() { const id = location.hash.slice(1); id ? open(id, false) : goHome(false); }
 
 function start() {
-  $('#tiles').onclick = e => { const b = e.target.closest('.tile'); if (b) open(b.dataset.id); };
+  $('#tiles').onclick = e => {
+    const c = e.target.closest('[data-go]');
+    if (c) { const h = document.getElementById(c.dataset.go); if (h) window.scrollTo({ top: h.getBoundingClientRect().top + window.scrollY - 70, behavior: 'smooth' }); return; }
+    const b = e.target.closest('.tile'); if (b) open(b.dataset.id);
+  };
   $('#back').onclick = () => goHome();
   $('#fav').onclick = () => {
     if (!current) return; let f = get('favs', []);

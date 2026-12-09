@@ -22,7 +22,17 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 .view{padding:4px 16px calc(32px + var(--sb));max-width:760px;margin:0 auto}
 #q{margin:4px 0 6px;border-radius:14px}
-.sec{font-size:13px;font-weight:700;color:var(--mute);margin:18px 2px 8px}
+.sec{font-size:19px;font-weight:800;color:var(--ink);margin:26px 2px 10px;padding-top:14px;border-top:1px solid var(--line);scroll-margin-top:80px}
+.sec span{font-size:13px;font-weight:600;color:var(--mute)}
+.cats{display:flex;gap:6px;overflow-x:auto;margin:6px -16px 0;padding:2px 16px 4px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cats button{flex:0 0 auto;border:0;background:var(--card);color:var(--ink);font-weight:600;font-size:14px;padding:8px 14px;border-radius:99px;min-height:38px;cursor:pointer}
+.cats button:active{background:var(--card2)}
+.scanpages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.scanpages figure{margin:0;position:relative;background:var(--card2);border-radius:10px;overflow:hidden}
+.scanpages img{width:100%;display:block;aspect-ratio:3/4;object-fit:contain;background:#fff}
+.scanpages figcaption{display:flex;gap:4px;padding:4px}
+.scanpages figcaption button{flex:1;border:0;background:var(--card);border-radius:8px;min-height:34px;cursor:pointer;font-size:14px}
 .star{color:var(--y);font-size:13px}
 .fav.on svg{fill:var(--y);stroke:var(--y)}
 .tile{min-height:112px}

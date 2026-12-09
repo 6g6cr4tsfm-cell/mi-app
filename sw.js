@@ -1,6 +1,6 @@
-const V = 'kit-v1';
+const V = 'kit-v2';
 const FILES = [
-  './', './index.html', './app.css', './core.js', './t-docs.js', './t-money.js', './t-time.js', './t-quick.js', './manifest.webmanifest',
+  './', './index.html', './app.css', './core.js', './t-docs.js', './t-money.js', './t-time.js', './t-quick.js', './t-extra.js', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './apple-touch-icon.png',
   './lib/pdf.min.js', './lib/pdf.worker.min.js', './lib/pdf-lib.min.js',
   './lib/qrcode.js', './lib/jsQR.js'

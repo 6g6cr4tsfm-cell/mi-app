@@ -120,6 +120,8 @@ function dividir(el) {
   seg($('#m', el), [['simple', 'Partes iguales'], ['uneven', 'Cada uno puso distinto']], cur, pick); pick(cur);
 }
 
+K.dividir = dividir; K.fetchRates = fetchRates;
+
 function cuotas(el) {
   el.innerHTML = `<div class="card"><h2>¿Cuotas o contado?</h2>
     <label for="c">Precio de contado (con descuento si hay)</label><input id="c" inputmode="decimal" placeholder="100000">
