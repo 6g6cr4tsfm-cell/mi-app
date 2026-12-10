@@ -153,7 +153,8 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .pdfbar{position:sticky;top:calc(56px + var(--st));z-index:4;display:flex;gap:6px;align-items:center;background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-radius:16px;padding:6px;margin-bottom:10px;overflow-x:auto;scrollbar-width:none}
 .pdfbar::-webkit-scrollbar{display:none}
 .pdfbar .btn{flex:none}
-.pdfbar .btn.on{background:var(--acc);color:#fff}
+.pdfbar .btn.on,.pdfbar .iconbtn.on{background:var(--acc);color:#fff}
+.pdfbar .iconbtn.on svg{stroke:#fff}.pdfbar .iconbtn{flex:0 0 auto}
 .pdfbar span{flex:1;text-align:center;font-size:14px;font-variant-numeric:tabular-nums;min-width:62px;cursor:pointer}
 .pages{display:flex;flex-direction:column;align-items:center;gap:12px}
 .pagew{position:relative;max-width:100%}
@@ -163,7 +164,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .night .pagew canvas:not(.hl){filter:invert(.92) hue-rotate(180deg)}
 .pnote{position:absolute;right:6px;top:6px;background:var(--y);color:#000;border:0;border-radius:99px;font-size:12px;font-weight:700;padding:4px 9px;cursor:pointer}
 .ph{background:var(--card2);border-radius:6px;width:100%}
-.prog{height:4px;background:var(--fill);border-radius:2px;overflow:hidden;margin-top:6px}
+.prog{display:block;height:4px;background:var(--fill);border-radius:2px;overflow:hidden;margin-top:6px}
 .prog i{display:block;height:100%;background:var(--acc);border-radius:2px}
 .player{position:fixed;left:12px;right:12px;bottom:calc(12px + var(--sb));z-index:8;background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-radius:20px;padding:10px 12px;display:flex;gap:8px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.18);max-width:696px;margin:0 auto}
 .player span{flex:1;font-size:14px}
