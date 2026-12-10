@@ -1,5 +1,12 @@
 # Kit
 
-App de herramientas para el celular que anda sin internet: PDF (leer, unir, fotos a PDF, firmar), QR, fotos, conversor, plata (dólar, dividir, cuotas), gastos, notas, listas, timer de estudio, registro del día, cuenta regresiva, calculadora, contraseñas, contador, moneda de viaje (shekel, euro…), dividir cuenta, escáner de documentos, eventos al calendario, WhatsApp sin agendar, búsqueda múltiple, juegos, playlists, nivel, ruido y brújula.
+Plata, estudio, trámites y juegos en una sola app para el celular. Funciona sin internet, sin publicidad y sin registrarte.
+
+- **Plata:** dólar, moneda de viaje, cuotas, dividir la cuenta, gastos, quién me debe, ajustar por inflación, ¿cuál conviene?, horas que cuesta, calculadora.
+- **Estudiar:** lector de PDF con biblioteca, resaltador, notas, lectura en voz alta, plan de lectura y resúmenes con Claude; timer, cuenta regresiva, 3 cosas de hoy.
+- **Documentos:** escáner (hojas y DNI frente y dorso, PDF liviano), unir y firmar PDF, fotos, QR.
+- **Organizarme:** notas, listas, eventos al calendario, mis datos y textos, contraseñas, WhatsApp sin agendar, conversor, contador.
+- **Juegos:** impostor de fútbol, Wordle, futbolista del día, memotest.
+- **Hoy:** dólar y titulares (economía, Israel, fútbol, mundo). Los junta cada hora la tarea de `.github/workflows/datos.yml`.
 
 Instalar en iPhone: abrir el link en Safari → Compartir → Agregar a inicio.
