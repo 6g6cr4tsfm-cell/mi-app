@@ -4,14 +4,14 @@ const { $, $$, esc, get, set, toast, copy, seg, tool, numIn, fmt, money, uid, to
 
 /* =================== PLATA =================== */
 tool({
-  id: 'plata', group: 'Plata', name: 'Plata', desc: 'Dólar hoy, dividir cuentas, cuotas, descuentos', icon: 'money', color: 'var(--g)', tags: 'dolar blue mep cuotas dividir propina descuento porcentaje',
+  id: 'plata', group: 'Plata', name: 'Dólar y cuotas', desc: 'Dólar hoy, ¿cuotas o contado?, descuentos', icon: 'money', color: 'var(--g)', tags: 'dolar blue mep cuotas dividir propina descuento porcentaje',
   render(el) {
     el.innerHTML = `<div id="tabs"></div><div id="body"></div>`;
     const body = $('#body', el);
-    const m = { dolar: dolar, dividir: dividir, cuotas: cuotas, pct: pct };
+    const m = { dolar: dolar, cuotas: cuotas, pct: pct };
     const pick = k => { set('platatab', k); m[k](K.fresh(body)); };
-    const cur = get('platatab', 'dolar');
-    seg($('#tabs', el), [['dolar', 'Dólar'], ['dividir', 'Dividir'], ['cuotas', 'Cuotas'], ['pct', '%']], cur, pick); pick(cur);
+    let cur = get('platatab', 'dolar'); if (!m[cur]) cur = 'dolar';
+    seg($('#tabs', el), [['dolar', 'Dólar'], ['cuotas', 'Cuotas'], ['pct', 'Descuentos y %']], cur, pick); pick(cur);
   }
 });
 

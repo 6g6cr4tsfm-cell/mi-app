@@ -4,43 +4,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kit</title>
-<meta name="description" content="Herramientas del día a día: PDF, QR, conversor, plata, notas, timer, juegos y más. Anda sin internet.">
-<meta name="theme-color" content="#0f1115">
+<meta name="description" content="Plata, estudio, trámites y juegos en una sola app. Funciona sin internet, sin publicidad y sin registrarte.">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Kit">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
 <header class="top">
-  <button id="back" class="iconbtn" aria-label="Volver" hidden>
-    <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
-  </button>
+  <div class="l"><button id="back" class="backbtn" aria-label="Volver" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span id="backtx">Kit</span></button></div>
   <h1 id="title">Kit</h1>
-  <span id="net" class="net"></span>
-  <button id="fav" class="iconbtn fav" aria-label="Favorita" hidden>
-    <svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z"/></svg>
-  </button>
+  <div class="rr"><span id="net" class="net"></span>
+  <button id="fav" class="iconbtn fav" aria-label="Favorita" hidden><svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z"/></svg></button></div>
 </header>
-
-<main id="home" class="view">
-  <input id="q" type="search" placeholder="Buscar herramienta…" autocomplete="off" aria-label="Buscar herramienta">
-  <div id="tiles"></div>
-</main>
-
-<main id="screen" class="view" hidden></main>
-
+<main id="view" class="view"></main>
 <div id="toast" role="status"></div>
-
 <script src="core.js"></script>
 <script src="t-docs.js"></script>
 <script src="t-money.js"></script>
 <script src="t-time.js"></script>
 <script src="t-quick.js"></script>
 <script src="t-extra.js"></script>
+<script src="t-study.js"></script>
+<script src="t-plata2.js"></script>
+<script src="t-games.js"></script>
+<script src="t-news.js"></script>
 <script>K.start();</script>
 </body>
 </html>

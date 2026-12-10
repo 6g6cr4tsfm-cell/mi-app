@@ -162,43 +162,6 @@ tool({
   }
 });
 
-/* =================== EN QUÉ SE ME VA EL DÍA =================== */
-const ACTS = [['Estudio', 'var(--p)'], ['Trabajo', 'var(--b)'], ['Celular', 'var(--o)'], ['Ejercicio', 'var(--g)'], ['Social', 'var(--y)'], ['Descanso', 'var(--v)'], ['Otro', 'var(--mute)']];
-tool({
-  id: 'dia', group: 'Tiempo', name: 'En qué se me va el día', desc: 'Tocá lo que hacés y mirá el resumen real', icon: 'track', color: 'var(--b)', tags: 'tiempo registro habitos productividad',
-  render(el) {
-    let log = get('track', []), cur = get('trackcur', null), view = 'hoy';
-    const col = a => (ACTS.find(x => x[0] === a) || ACTS[6])[1];
-    const totals = (from, to) => { const t = {}; [...log, ...(cur ? [{ a: cur.a, s: cur.s, e: Date.now() }] : [])].forEach(x => { const s = Math.max(x.s, from), e = Math.min(x.e, to); if (e > s) t[x.a] = (t[x.a] || 0) + (e - s); }); return t; };
-    const paint = () => {
-      el.innerHTML = `<div class="card"><p class="mute" style="margin-top:0">Tocá lo que estás haciendo ahora. Cambiás tocando otra.</p>
-        <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${ACTS.map(([a, c]) => `<button class="btn ${cur && cur.a === a ? '' : 'alt'}" data-a="${a}" style="${cur && cur.a === a ? `background:${c};color:#111` : `border-left:6px solid ${c}`};min-height:56px">${a}</button>`).join('')}</div>
-        <div id="now" style="margin-top:12px;text-align:center"></div></div>
-        <div id="vw"></div><div class="card" id="sum"></div>`;
-      seg($('#vw', el), [['hoy', 'Hoy'], ['semana', 'Últimos 7 días']], view, v => { view = v; summary(); });
-      summary(); now();
-    };
-    const now = () => {
-      const n = $('#now', el); if (!n) return;
-      n.innerHTML = cur ? `<b>${esc(cur.a)}</b> desde hace <b>${dur(Date.now() - cur.s)}</b><br><button class="btn alt sm" id="stop" style="margin-top:8px">Parar</button>` : '<span class="mute">Nada en curso.</span>';
-      const s = $('#stop', el); if (s) s.onclick = () => { stop(); paint(); };
-    };
-    const stop = () => { if (cur) { if (Date.now() - cur.s > 30000) log.push({ a: cur.a, s: cur.s, e: Date.now() }); cur = null; set('track', log.slice(-3000)); set('trackcur', null); } };
-    const summary = () => {
-      const d0 = new Date(); d0.setHours(0, 0, 0, 0); const from = view === 'hoy' ? +d0 : +d0 - 6 * 86400000;
-      const t = totals(from, Date.now()); const tot = Object.values(t).reduce((a, b) => a + b, 0);
-      $('#sum', el).innerHTML = `<h2>${view === 'hoy' ? 'Hoy' : 'Últimos 7 días'} · ${dur(tot)} registrados</h2>` + (tot ? Object.entries(t).sort((a, b) => b[1] - a[1]).map(([a, ms]) => `<div style="margin:10px 0"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span>${esc(a)}</span><b style="flex:0 0 auto">${dur(ms)} · ${Math.round(ms / tot * 100)}%</b></div><div style="height:10px;background:var(--card2);border-radius:9px"><div style="height:100%;width:${ms / tot * 100}%;background:${col(a)};border-radius:9px"></div></div></div>`).join('') + (view === 'semana' && t.Celular ? `<p class="mute">Celular: ${dur(t.Celular / 7)} por día en promedio.</p>` : '') : '<p class="empty">Sin registros todavía.</p>');
-    };
-    el.onclick = e => {
-      const b = e.target.closest('[data-a]'); if (!b) return;
-      const a = b.dataset.a; if (cur && cur.a === a) return;
-      stop(); cur = { a, s: Date.now() }; set('trackcur', cur); K.vibrate(15); paint();
-    };
-    paint(); const iv = setInterval(() => { now(); }, 30000);
-    return () => clearInterval(iv);
-  }
-});
-
 /* =================== CUENTA REGRESIVA =================== */
 tool({
   id: 'cuenta', group: 'Tiempo', name: 'Cuenta regresiva', desc: 'Días que faltan para lo que te importa', icon: 'count', color: 'var(--o)', tags: 'faltan dias fecha viaje examen cumpleaños',
