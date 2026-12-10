@@ -105,48 +105,66 @@ function process(img, rot, mode) {
   return c.toDataURL('image/jpeg', mode === 'doc' ? 0.8 : 0.85);
 }
 tool({
-  id: 'escaner', group: 'Documentos', name: 'Escáner', desc: 'Sacale foto a una hoja y te queda un PDF prolijo', icon: 'scan', color: 'var(--o)', tags: 'escanear scanner documento hoja pdf camara foto dni recibo',
+  id: 'escaner', group: 'Documentos', name: 'Escáner', desc: 'Hojas o DNI frente y dorso a PDF, con el peso que te pidan', icon: 'scan', color: 'var(--b)', tags: 'escanear scanner documento hoja pdf camara foto dni recibo tramite liviano peso mb',
   render(el) {
-    let pages = [], mode = get('scanmode', 'doc');
-    el.innerHTML = `<div class="card"><p class="mute" style="margin-top:0">Apoyá la hoja sobre algo oscuro y sacá la foto de frente, bien encuadrada. Podés sumar varias páginas.</p>
-      <div class="row"><label class="btn filebtn">📷 Sacar foto<input type="file" accept="image/*" capture="environment" id="cam"></label>
-      <label class="btn alt filebtn">Elegir de fotos<input type="file" accept="image/*" multiple id="gal"></label></div></div>
-      <div id="mode"></div><div class="scanpages" id="pp"></div><p class="empty" id="none">Todavía no hay páginas.</p>
-      <div class="row" style="margin-top:12px"><button class="btn" id="mk" disabled>Crear PDF</button><button class="btn alt" id="clr" style="flex:0 0 auto" disabled>Borrar todo</button></div>`;
-    const paint = () => {
-      $('#none', el).hidden = !!pages.length; $('#mk', el).disabled = $('#clr', el).disabled = !pages.length;
-      $('#mk', el).textContent = pages.length ? `Crear PDF (${pages.length} pág.)` : 'Crear PDF';
-      $('#pp', el).innerHTML = pages.map((p, i) => `<figure><img src="${p.out}" alt="Página ${i + 1}"><figcaption><button data-a="rot" data-i="${i}" aria-label="Girar">↻</button>${i ? `<button data-a="up" data-i="${i}" aria-label="Mover antes">←</button>` : ''}<button data-a="del" data-i="${i}" aria-label="Borrar">✕</button></figcaption></figure>`).join('');
-    };
+    let pages = [], mode = get('scanmode', 'doc'), kind = get('scankind', 'hojas'), dni = { f: null, d: null }, limit = get('scanlim', 0);
+    el.innerHTML = `<div id="kind"></div><div id="body"></div>
+      <div class="card"><label for="lim">Peso máximo del PDF</label><select id="lim"><option value="0">Sin límite (mejor calidad)</option><option value="2000">Menos de 2 MB</option><option value="1000">Menos de 1 MB</option><option value="500">Menos de 500 KB</option><option value="250">Menos de 250 KB</option></select>
+      <p class="mute" style="margin:8px 0 0">Muchas páginas de trámites piden archivos chicos. Elegí el límite y lo achico solo.</p></div>
+      <button class="btn" id="mk" style="width:100%" disabled>Crear PDF</button><p class="mute" id="sz" style="text-align:center;margin-top:8px"></p>`;
+    $('#lim', el).value = String(limit); $('#lim', el).onchange = e => { limit = +e.target.value; set('scanlim', limit); };
     const redo = p => { p.out = process(p.img, p.rot, mode); };
-    const add = async files => {
-      for (const f of files) { try { const img = await loadImg(f); const p = { img, rot: 0 }; redo(p); pages.push(p); } catch { toast('No pude abrir una foto'); } }
+    const ready = () => kind === 'dni' ? !!(dni.f && dni.d) : pages.length > 0;
+    const paintBtn = () => { $('#mk', el).disabled = !ready(); $('#mk', el).textContent = kind === 'dni' ? 'Crear PDF del DNI' : pages.length ? `Crear PDF (${pages.length} pág.)` : 'Crear PDF'; };
+    const hojas = b => {
+      b.innerHTML = `<div class="card"><p class="mute" style="margin-top:0">Apoyá la hoja sobre algo oscuro y sacá la foto de frente, bien encuadrada. Podés sumar varias páginas.</p>
+        <div class="row"><label class="btn filebtn">Sacar foto<input type="file" accept="image/*" capture="environment" id="cam"></label>
+        <label class="btn alt filebtn">Elegir de fotos<input type="file" accept="image/*" multiple id="gal"></label></div></div>
+        <div id="mode"></div><div class="scanpages" id="pp"></div><p class="empty" id="none">Todavía no hay páginas.</p>`;
+      const paint = () => {
+        $('#none', b).hidden = !!pages.length; paintBtn();
+        $('#pp', b).innerHTML = pages.map((p, i) => `<figure><img src="${p.out}" alt="Página ${i + 1}"><figcaption><button data-a="rot" data-i="${i}" aria-label="Girar">↻</button>${i ? `<button data-a="up" data-i="${i}" aria-label="Mover antes">←</button>` : ''}<button data-a="del" data-i="${i}" aria-label="Borrar">✕</button></figcaption></figure>`).join('');
+      };
+      const add = async files => { for (const f of files) { try { const img = await loadImg(f); const p = { img, rot: 0 }; redo(p); pages.push(p); } catch { toast('No pude abrir una foto'); } } paint(); };
+      seg($('#mode', b), [['doc', 'Documento (B/N)'], ['color', 'Color'], ['orig', 'Original']], mode, v => { mode = v; set('scanmode', v); pages.forEach(redo); paint(); });
+      $('#cam', b).onchange = e => { add([...e.target.files]); e.target.value = ''; };
+      $('#gal', b).onchange = e => { add([...e.target.files]); e.target.value = ''; };
+      $('#pp', b).onclick = e => { const x = e.target.closest('[data-a]'); if (!x) return; const i = +x.dataset.i;
+        if (x.dataset.a === 'rot') { pages[i].rot = (pages[i].rot + 90) % 360; redo(pages[i]); }
+        if (x.dataset.a === 'up') [pages[i - 1], pages[i]] = [pages[i], pages[i - 1]];
+        if (x.dataset.a === 'del') pages.splice(i, 1); paint(); };
       paint();
     };
-    seg($('#mode', el), [['doc', 'Documento (B/N)'], ['color', 'Color'], ['orig', 'Original']], mode, v => { mode = v; set('scanmode', v); pages.forEach(redo); paint(); });
-    $('#cam', el).onchange = e => { add([...e.target.files]); e.target.value = ''; };
-    $('#gal', el).onchange = e => { add([...e.target.files]); e.target.value = ''; };
-    $('#pp', el).onclick = e => {
-      const b = e.target.closest('[data-a]'); if (!b) return; const i = +b.dataset.i;
-      if (b.dataset.a === 'rot') { pages[i].rot = (pages[i].rot + 90) % 360; redo(pages[i]); }
-      if (b.dataset.a === 'up') [pages[i - 1], pages[i]] = [pages[i], pages[i - 1]];
-      if (b.dataset.a === 'del') pages.splice(i, 1);
+    const dniUI = b => {
+      const slot = (k, t) => `<div class="card" style="text-align:center"><h2>${t}</h2>${dni[k] ? `<img src="${dni[k].out}" style="width:100%;border-radius:12px;background:#fff" alt="${t}"><div class="row" style="margin-top:8px"><button class="btn alt sm" data-r="${k}">Girar</button><label class="btn alt sm filebtn">Otra foto<input type="file" accept="image/*" capture="environment" data-k="${k}"></label></div>`
+        : `<label class="btn filebtn">Sacar foto del ${t.toLowerCase()}<input type="file" accept="image/*" capture="environment" data-k="${k}"></label><label class="btn alt filebtn" style="margin-top:8px">Elegir de fotos<input type="file" accept="image/*" data-k="${k}"></label>`}</div>`;
+      const paint = () => { b.innerHTML = `<p class="mute" style="margin:0 2px 12px">Sacá una foto de cada lado, de cerca y sobre algo oscuro. Te armo una hoja A4 con los dos lados en tamaño real, como piden en los trámites.</p>${slot('f', 'Frente')}${slot('d', 'Dorso')}`; paintBtn();
+        $$('input[type=file]', b).forEach(inp => inp.onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const img = await loadImg(f); const p = { img, rot: 0 }; p.out = process(img, 0, 'color'); dni[inp.dataset.k] = p; } catch { toast('No pude abrir la foto'); } paint(); });
+        $$('[data-r]', b).forEach(x => x.onclick = () => { const p = dni[x.dataset.r]; p.rot = (p.rot + 90) % 360; p.out = process(p.img, p.rot, 'color'); paint(); }); };
       paint();
     };
-    $('#clr', el).onclick = () => K.confirm('¿Borrar todas las páginas?', ok => { if (ok) { pages = []; paint(); } });
+    const pick = v => { kind = v; set('scankind', v); (v === 'dni' ? dniUI : hojas)(K.fresh($('#body', el))); paintBtn(); };
+    seg($('#kind', el), [['hojas', 'Hojas'], ['dni', 'DNI frente y dorso']], kind, pick); pick(kind);
+    const reenc = (src, scale, q) => new Promise(ok => { const i = new Image(); i.onload = () => { const c = document.createElement('canvas'); c.width = Math.max(200, Math.round(i.width * scale)); c.height = Math.max(200, Math.round(i.height * scale)); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', q)); }; i.src = src; });
+    const build = async (scale, q) => {
+      await load('lib/pdf-lib.min.js'); const doc = await PDFLib.PDFDocument.create(); const emb = async src => doc.embedJpg(await fetch(await reenc(src, scale, q)).then(r => r.arrayBuffer()));
+      if (kind === 'dni') {
+        const pg = doc.addPage([595.28, 841.89]), W = 85.6 / 25.4 * 72;
+        let y = 841.89 - 90; for (const k of ['f', 'd']) { const j = await emb(dni[k].out); const h = W * j.height / j.width; y -= h; pg.drawImage(j, { x: (595.28 - W) / 2, y, width: W, height: h }); y -= 40; }
+      } else for (const p of pages) { const j = await emb(p.out); const W = 595.28, H = W * j.height / j.width; doc.addPage([W, H]).drawImage(j, { x: 0, y: 0, width: W, height: H }); }
+      return new Blob([await doc.save()], { type: 'application/pdf' });
+    };
     $('#mk', el).onclick = async () => {
-      const b = $('#mk', el); b.disabled = true; b.textContent = 'Armando…';
+      const b = $('#mk', el); b.disabled = true; b.textContent = 'Armando…'; $('#sz', el).textContent = '';
       try {
-        await load('lib/pdf-lib.min.js'); const doc = await PDFLib.PDFDocument.create();
-        for (const p of pages) {
-          const jpg = await doc.embedJpg(await fetch(p.out).then(r => r.arrayBuffer()));
-          const W = 595.28, H = W * jpg.height / jpg.width; const pg = doc.addPage([W, H]); pg.drawImage(jpg, { x: 0, y: 0, width: W, height: H });
-        }
-        await save(new Blob([await doc.save()], { type: 'application/pdf' }), `Escaneo ${today()}.pdf`);
+        const tries = [[1, .85], [.8, .72], [.65, .62], [.5, .55], [.4, .5], [.32, .45], [.25, .4]];
+        let blob; for (const [s, q] of tries) { blob = await build(s, q); if (!limit || blob.size <= limit * 1024) break; }
+        const kb = Math.round(blob.size / 1024);
+        $('#sz', el).textContent = `Pesa ${kb > 1024 ? fmt(kb / 1024, 1) + ' MB' : kb + ' KB'}` + (limit && blob.size > limit * 1024 ? ' (no llegué al límite: probá con menos páginas)' : '');
+        await save(blob, kind === 'dni' ? `DNI ${today()}.pdf` : `Escaneo ${today()}.pdf`);
       } catch (e) { toast('No pude crear el PDF'); console.error(e); }
-      if (el.isConnected) paint();
+      if (el.isConnected) paintBtn();
     };
-    paint();
   }
 });
 
